@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VTU 2025 Scheme (1BCS305) — Interactive Quiz &amp; Descriptive Prep</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      height: 5px;
+    }
+    .no-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Top Control Bar: Course Header, Live Scoreboard, Filter Controls & Syllabus Strip -->
+  <div class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <!-- Course Header -->
+    <header class="bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-900 text-white">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-indigo-500/30 text-indigo-100 border border-indigo-400/30">
+              VTU 2025 Scheme
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/25 text-emerald-100 border border-emerald-400/30">
+              Course: 1BCS305
+            </span>
+            <span class="text-xs text-slate-300 font-medium">Data Structures &amp; Applications (Modules 1–5)</span>
+          </div>
+          <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white">
+            Interactive MCQ Quiz &amp; Descriptive Question Lab
+          </h1>
+        </div>
+
+        <button
+          id="reset-progress-btn"
+          type="button"
+          class="self-start md:self-auto px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-900 bg-white hover:bg-slate-100 active:scale-[0.98] shadow-sm transition flex items-center gap-1.5 flex-shrink-0 cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-indigo-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Reset Progress
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Scoreboard & Filter Bar -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3">
+      <!-- Live Scoreboard -->
+      <section aria-label="Live Scoreboard" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-2.5">
+        <div class="bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 text-center">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-indigo-700">MCQ Score</div>
+          <div id="sb-score" class="text-base sm:text-lg font-extrabold text-indigo-950 mt-0.5">0 / 0</div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-center">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-600">MCQ Answered</div>
+          <div id="sb-answered" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">0 / 0</div>
+        </div>
+
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-center">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">MCQ Accuracy</div>
+          <div id="sb-accuracy" class="text-base sm:text-lg font-extrabold text-emerald-800 mt-0.5">0%</div>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-center">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Desc. Reviewed</div>
+          <div id="sb-reviewed" class="text-base sm:text-lg font-extrabold text-amber-950 mt-0.5">0 / 0</div>
+        </div>
+
+        <div class="bg-sky-50 border border-sky-200 rounded-xl px-3 py-2 text-center">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-sky-800">Total Points</div>
+          <div id="sb-points" class="text-base sm:text-lg font-extrabold text-sky-950 mt-0.5">0 pts</div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex flex-col justify-center">
+          <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+            <span>Completion</span>
+            <span id="sb-progress-pct">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="sb-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filters -->
+      <div class="mt-3 pt-3 border-t border-slate-200/80 space-y-2">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+          <!-- Module Filter Buttons -->
+          <div aria-label="Module Filter" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1 flex-shrink-0">Module:</span>
+            <button type="button" data-module="all" class="mod-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-indigo-600 text-white shadow-sm">
+              All Modules
+            </button>
+            <button type="button" data-module="1" class="mod-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-slate-100 text-slate-800 hover:bg-slate-200">
+              Module 1
+            </button>
+            <button type="button" data-module="2" class="mod-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-slate-100 text-slate-800 hover:bg-slate-200">
+              Module 2
+            </button>
+            <button type="button" data-module="3" class="mod-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-slate-100 text-slate-800 hover:bg-slate-200">
+              Module 3
+            </button>
+            <button type="button" data-module="4" class="mod-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-slate-100 text-slate-800 hover:bg-slate-200">
+              Module 4
+            </button>
+            <button type="button" data-module="5" class="mod-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-slate-100 text-slate-800 hover:bg-slate-200">
+              Module 5
+            </button>
+          </div>
+
+          <!-- Question Mode Buttons -->
+          <div aria-label="Question Mode Filter" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1 flex-shrink-0">Type:</span>
+            <button type="button" data-mode="all" class="mode-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-emerald-600 text-white shadow-sm">
+              All Questions
+            </button>
+            <button type="button" data-mode="mcq" class="mode-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-slate-100 text-slate-800 hover:bg-slate-200">
+              MCQs Only
+            </button>
+            <button type="button" data-mode="descriptive" class="mode-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-slate-100 text-slate-800 hover:bg-slate-200">
+              Descriptive Only
+            </button>
+          </div>
+        </div>
+
+        <!-- Cognitive Level Buttons -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div aria-label="Cognitive Level Filter" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1 flex-shrink-0">Level:</span>
+            <button type="button" data-level="all" class="lvl-pill px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-slate-900 text-white shadow-sm">
+              All Levels
+            </button>
+            <button type="button" data-level="l1-2" class="lvl-pill px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-slate-100 text-slate-800 hover:bg-slate-200">
+              Level 1–2 (Remember &amp; Understand)
+            </button>
+            <button type="button" data-level="l3" class="lvl-pill px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-slate-100 text-slate-800 hover:bg-slate-200">
+              Level 3 (Apply)
+            </button>
+            <button type="button" data-level="l4" class="lvl-pill px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-slate-100 text-slate-800 hover:bg-slate-200">
+              Level 4 (Analyze)
+            </button>
+          </div>
+
+          <span id="active-filter-badge" class="self-start sm:self-auto text-[11px] font-bold text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-200 flex-shrink-0">
+            All Modules &bull; All Questions &bull; All Levels
+          </span>
+        </div>
+
+        <!-- Concise Syllabus Strip (VTU 2025 Scheme 1BCS305 Modules 1-5) -->
+        <div id="syllabus-strip" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-[11px] sm:text-xs text-slate-700 leading-relaxed">
+          <div class="font-bold text-slate-900 mb-0.5">VTU 2025 Scheme (1BCS305) Syllabus Overview:</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-0.5">
+            <div><strong class="text-indigo-900">Mod 1:</strong> Arrays, Pointers, Structures &amp; Unions, Polynomials, Sparse Matrices</div>
+            <div><strong class="text-indigo-900">Mod 2:</strong> Stacks, Recursion, Infix/Postfix/Prefix Expressions, Linear Queues</div>
+            <div><strong class="text-indigo-900">Mod 3:</strong> Circular Queues, Singly &amp; Doubly Linked Lists, Linked Sparse Matrices</div>
+            <div><strong class="text-indigo-900">Mod 4:</strong> Trees, Binary Trees, Traversals, Threaded Binary Trees, Binary Search Trees (BST)</div>
+            <div class="md:col-span-2 lg:col-span-2"><strong class="text-indigo-900">Mod 5:</strong> Graphs, Hashing (Static &amp; Dynamic), Priority Queues (Single/Double-Ended), Leftist Trees</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-grow space-y-10">
+
+    <!-- Empty-State Fallback (shown only when active filters match 0 questions) -->
+    <section id="empty-state-panel" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center">
+      <div class="mx-auto w-12 h-12 rounded-full bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-700 mb-3">
+        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+        </svg>
+      </div>
+      <h2 class="text-lg font-extrabold text-slate-900">No Questions Match This Filter Combination</h2>
+      <p class="text-sm text-slate-600 mt-1 max-w-md mx-auto">
+        Try broadening your module, question type, or cognitive level selection, or click below to restore all filters.
+      </p>
+      <button
+        id="empty-reset-filters-btn"
+        type="button"
+        class="mt-4 px-4 py-2 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition cursor-pointer"
+      >
+        Reset Filters
+      </button>
+    </section>
+
+    <!-- Interactive MCQs Section -->
+    <section id="mcq-section" aria-label="Multiple Choice Questions">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Interactive Multiple-Choice Questions</h2>
+          <span id="mcq-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-900">
+            0 MCQs
+          </span>
+        </div>
+        <p class="text-xs text-slate-600">Click an option to grade immediately, inspect explanations, and update your score.</p>
+      </div>
+      <div id="mcq-list" class="space-y-4">
+        <!-- Populated on load and filtered deterministically -->
+      </div>
+    </section>
+
+    <!-- Interactive Descriptive Questions Section -->
+    <section id="descriptive-section" aria-label="Descriptive Questions">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Interactive Descriptive Questions</h2>
+          <span id="desc-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-950">
+            0 Descriptive Qs
+          </span>
+        </div>
+        <p class="text-xs text-slate-600">Draft your response, view the model solution &amp; key evaluation points, and mark as reviewed.</p>
+      </div>
+      <div id="descriptive-list" class="space-y-5">
+        <!-- Populated on load and filtered deterministically -->
+      </div>
+    </section>
+
+    <!-- Module-Wise Performance Summary Section -->
+    <section id="summary-section" aria-label="Module-Wise Performance Summary" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-5 border-b border-slate-200">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-indigo-100 text-indigo-900 mb-1.5">
+            Readiness Tracker
+          </span>
+          <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900">
+            Module-Wise Performance Summary (Modules 1–5)
+          </h2>
+          <p id="summary-subtitle" class="text-xs sm:text-sm text-slate-600 mt-1">
+            Tracks MCQ accuracy, points earned, and descriptive review status across all five modules of 1BCS305.
+          </p>
+        </div>
+        <button
+          id="summary-reset-btn"
+          type="button"
+          class="self-start md:self-auto px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] transition cursor-pointer flex-shrink-0"
+        >
+          Reset All Progress
+        </button>
+      </div>
+
+      <div id="summary-modules-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 mt-5">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 text-center text-xs text-slate-600 py-4 px-4">
+    VTU 2025 Scheme &bull; Data Structures and Applications (1BCS305) &bull; Modules 1–5 Interactive Study Lab
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const moduleMeta = {
+        1: { short: "Module 1", name: "Arrays, Pointers, Structures & Sparse Matrices" },
+        2: { short: "Module 2", name: "Stacks, Recursion, Expressions & Linear Queues" },
+        3: { short: "Module 3", name: "Circular Queues, Linked Lists & Linked Sparse Matrices" },
+        4: { short: "Module 4", name: "Trees, Binary Trees, Traversals, Threaded Trees & BST" },
+        5: { short: "Module 5", name: "Graphs, Hashing, Priority Queues & Leftist Trees" }
+      };
+
+      const levelLabels = {
+        "l1-2": "Level 1–2: Remember & Understand",
+        "l3": "Level 3: Apply",
+        "l4": "Level 4: Analyze"
+      };
+
+      /**
+       * Module 5 Q10 adaptive variants across cognitive levels (l1-2, l3, l4)
+       */
+      const m5Q10ByLevel = {
+        "l1-2": {
+          id: "mcq-m5-10",
+          module: 5,
+          level: "l1-2",
+          levelLabel: levelLabels["l1-2"],
+          points: 1,
+          question: "In a Leftist Tree (HBLT), what does the `meld` operation do and along which path does it primarily traverse?",
+          options: [
+            { label: "A", text: "It merges two leftist trees into one leftist tree by traversing and combining along the rightmost path" },
+            { label: "B", text: "It sorts all keys in ascending order using bubble swaps across leaf nodes" },
+            { label: "C", text: "It converts a leftist tree into a hash table bucket array" },
+            { label: "D", text: "It deletes every internal node with two children" }
+          ],
+          correctIndex: 0,
+          explanation: "Leftist trees perform `meld` along the rightmost path because the rightmost path in an n-node leftist tree has length at most floor(log2(n + 1)), keeping merging logarithmic."
+        },
+        "l3": {
+          id: "mcq-m5-10",
+          module: 5,
+          level: "l3",
+          levelLabel: levelLabels["l3"],
+          points: 1,
+          question: "A min Height-Biased Leftist Tree has `n = 15` nodes. What is the maximum number of nodes along its rightmost path during a `meld` operation?",
+          options: [
+            { label: "A", text: "4 nodes (since floor(log2(15 + 1)) = floor(log2(16)) = 4)" },
+            { label: "B", text: "15 nodes" },
+            { label: "C", text: "1 node always" },
+            { label: "D", text: "8 nodes" }
+          ],
+          correctIndex: 0,
+          explanation: "The rightmost path length in an n-node HBLT is bounded above by floor(log2(n + 1)). For n = 15, floor(log2(16)) = 4."
+        },
+        "l4": {
+          id: "mcq-m5-10",
+          module: 5,
+          level: "l4",
+          levelLabel: levelLabels["l4"],
+          points: 1,
+          question: "Why do Height-Biased Leftist Trees (HBLTs) swap left and right children when `s(right) > s(left)` during `meld`, whereas Weight-Biased Leftist Trees (WBLTs) compare subtree weights `w(right) > w(left)`?",
+          options: [
+            { label: "A", text: "HBLTs preserve `shortest(left) >= shortest(right)` to bound rightmost path length by O(log n), while WBLTs maintain `weight(left) >= weight(right)` so single-pass top-down `meld` needs no bottom-up rank pass" },
+            { label: "B", text: "WBLTs require `O(n)` rotations per insertion while HBLTs only work on balanced AVL trees" },
+            { label: "C", text: "HBLTs forbid duplicate keys whereas WBLTs cannot store negative weights" },
+            { label: "D", text: "Both structures keep the leftmost path strictly shorter than the rightmost path" }
+          ],
+          correctIndex: 0,
+          explanation: "HBLT uses shortest-path rank (`s` value) to guarantee a short rightmost path, whereas WBLT uses subtree size (`weight`) so top-down child swaps during melding do not require a second bottom-up pass to recompute `shortest` ranks."
+        }
+      };
+
+      /**
+       * Base MCQ Bank covering Modules 1..5 across Remember & Understand (l1-2), Apply (l3), and Analyze (l4)
+       */
+      const baseMcqBank = [
+        // --- Module 1 ---
+        {
+          id: "mcq-m1-1",
+          module: 1,
+          level: "l1-2",
+          levelLabel: levelLabels["l1-2"],
+          points: 1,
+          question: "Which statement accurately contrasts a C `struct` with a C `union`?",
+          options: [
+            { label: "A", text: "A `struct` allocates separate memory locations for each member, whereas a `union` shares one memory block sized for its largest member" },
+            { label: "B", text: "A `union` preserves distinct values for every member simultaneously, whereas a `struct` overwrites earlier members on assignment" },
+            { label: "C", text: "A `struct` cannot contain pointers or arrays, whereas a `union` must contain an array" },
+            { label: "D", text: "A `union` always has larger size than a `struct` with identical fields" }
+          ],
+          correctIndex: 0,
+          explanation: "In a `struct`, each member has its own offset in memory; in a `union`, all members start at the same address and share space sized to the largest member."
+        },
+        {
+          id: "mcq-m1-2",
+          module: 1,
+          level: "l3",
+          levelLabel: levelLabels["l3"],
+          points: 1,
+          question: "A 6x5 sparse matrix has 7 non-zero elements. How many 3-tuple rows are stored in total when including the header tuple `(rows, cols, nonZeroCount)`?",
+          options: [
+            { label: "A", text: "8 triples (1 header + 7 non-zero entries)" },
+            { label: "B", text: "7 triples" },
+            { label: "C", text: "30 triples" },
+            { label: "D", text: "31 triples" }
+          ],
+          correctIndex: 0,
+          explanation: "One header triple `(6, 5, 7)` plus 7 non-zero `(row, col, value)` triples equals 8 triples in total."
+        },
+        {
+          id: "mcq-m1-3",
+          module: 1,
+          level: "l4",
+          levelLabel: levelLabels["l4"],
+          points: 1,
+          question: "Why is fast transpose of a sparse matrix represented in 3-tuple form asymptotically faster (`O(cols + terms)`) than repeatedly scanning all terms for each column (`O(cols * terms)`)?",
+          options: [
+            { label: "A", text: "It counts non-zero elements per original column and computes exact starting positions in advance, placing each term directly into its transposed slot" },
+            { label: "B", text: "It converts the sparse matrix into a full dense 2D array in `O(1)` time" },
+            { label: "C", text: "It drops zero-valued entries only after sorting by row major order" },
+            { label: "D", text: "It uses recursion of depth `O(terms^2)` to avoid index arithmetic" }
+          ],
+          correctIndex: 0,
+          explanation: "Fast transpose precomputes `rowTerms` and `startingPos` arrays so each non-zero entry maps directly to its destination index without nested full-list scans."
+        },
+
+        // --- Module 2 ---
+        {
+          id: "mcq-m2-1",
+          module: 2,
+          level: "l1-2",
+          levelLabel: levelLabels["l1-2"],
+          points: 1,
+          question: "What access policy defines a Stack, and when does stack overflow occur in a fixed-size array stack of capacity `MAX`?",
+          options: [
+            { label: "A", text: "LIFO (Last-In, First-Out); overflow occurs when attempting to push when `top == MAX - 1`" },
+            { label: "B", text: "FIFO (First-In, First-Out); overflow occurs when `top == -1`" },
+            { label: "C", text: "LIFO (Last-In, First-Out); overflow occurs when popping an empty stack" },
+            { label: "D", text: "Random access; overflow never occurs in static arrays" }
+          ],
+          correctIndex: 0,
+          explanation: "A stack follows LIFO order with `push` and `pop` at `top`. Pushing when `top` already equals `MAX - 1` causes overflow."
+        },
+        {
+          id: "mcq-m2-2",
+          module: 2,
+          level: "l3",
+          levelLabel: levelLabels["l3"],
+          points: 1,
+          question: "What is the postfix form of the infix expression `(A + B) * C - D`?",
+          options: [
+            { label: "A", text: "A B + C * D -" },
+            { label: "B", text: "A B + C D - *" },
+            { label: "C", text: "A B C + * D -" },
+            { label: "D", text: "* + A B - C D" }
+          ],
+          correctIndex: 0,
+          explanation: "`(A + B)` -> `A B +`, multiplied by `C` -> `A B + C *`, then subtracting `D` yields `A B + C * D -`."
+        },
+        {
+          id: "mcq-m2-3",
+          module: 2,
+          level: "l4",
+          levelLabel: levelLabels["l4"],
+          points: 1,
+          question: "Why does a non-circular linear array queue report 'queue full' even after several elements have been dequeued from the front?",
+          options: [
+            { label: "A", text: "`rear` reaches `capacity - 1` and cannot wrap around, leaving empty slots at indices `0 .. front - 1` unreachable without shifting or circular wrap-around" },
+            { label: "B", text: "Every `dequeue` operation doubles `front` past `rear`" },
+            { label: "C", text: "Linear queues cannot store more than one element at a time" },
+            { label: "D", text: "Array elements become read-only after being dequeued once" }
+          ],
+          correctIndex: 0,
+          explanation: "Without circular modulo wrap-around (`(idx + 1) % capacity`), `rear` hitting the end blocks new insertions even when leading slots are vacant."
+        },
+
+        // --- Module 3 ---
+        {
+          id: "mcq-m3-1",
+          module: 3,
+          level: "l1-2",
+          levelLabel: levelLabels["l1-2"],
+          points: 1,
+          question: "How does a doubly linked list node differ structurally from a singly linked list node?",
+          options: [
+            { label: "A", text: "Each doubly linked node has pointers to both the previous node and the next node, supporting traversal in both directions" },
+            { label: "B", text: "A doubly linked node stores two data values but only a single next pointer" },
+            { label: "C", text: "A doubly linked list cannot have a head pointer" },
+            { label: "D", text: "A singly linked list requires twice as many pointers per node as a doubly linked list" }
+          ],
+          correctIndex: 0,
+          explanation: "Doubly linked list nodes maintain both backward (`prev`/`llink`) and forward (`next`/`rlink`) pointers, enabling two-way traversal."
+        },
+        {
+          id: "mcq-m3-2",
+          module: 3,
+          level: "l3",
+          levelLabel: levelLabels["l3"],
+          points: 1,
+          question: "In a circular queue of array size `8` using `(rear + 1) % 8 == front` as the full condition (one empty slot reserved), how many elements can be stored simultaneously?",
+          options: [
+            { label: "A", text: "7 elements" },
+            { label: "B", text: "8 elements" },
+            { label: "C", text: "6 elements" },
+            { label: "D", text: "9 elements" }
+          ],
+          correctIndex: 0,
+          explanation: "Reserving one slot to distinguish empty (`front == rear`) from full (`(rear + 1) % 8 == front`) allows up to `8 - 1 = 7` elements."
+        },
+        {
+          id: "mcq-m3-3",
+          module: 3,
+          level: "l4",
+          levelLabel: levelLabels["l4"],
+          points: 1,
+          question: "Why is deleting a given node `x` `O(1)` in a doubly linked list, whereas deleting the last node in a singly linked list (even with a `tail` pointer) takes `O(n)` time?",
+          options: [
+            { label: "A", text: "A doubly linked node has a direct `prev` pointer to update the predecessor in `O(1)`, whereas a singly linked list must traverse from `head` to find the node before `tail`" },
+            { label: "B", text: "Singly linked lists cannot free dynamically allocated memory" },
+            { label: "C", text: "Doubly linked lists sort elements automatically on every deletion" },
+            { label: "D", text: "A `tail` pointer in a singly linked list points to the second node instead of the last node" }
+          ],
+          correctIndex: 0,
+          explanation: "Unlinking the tail in a singly linked list requires finding its predecessor (`O(n)` scan from `head`), whereas a doubly linked node already knows `x->prev`."
+        },
+
+        // --- Module 4 ---
+        {
+          id: "mcq-m4-1",
+          module: 4,
+          level: "l1-2",
+          levelLabel: levelLabels["l1-2"],
+          points: 1,
+          question: "What is the purpose of a threaded binary tree?",
+          options: [
+            { label: "A", text: "To store inorder predecessor/successor links in null child pointers for traversal without a stack or recursion" },
+            { label: "B", text: "To automatically balance every binary tree into a red-black tree" },
+            { label: "C", text: "To run binary tree searches on multiple CPU threads without locking" },
+            { label: "D", text: "To eliminate leaf nodes from a binary tree" }
+          ],
+          correctIndex: 0,
+          explanation: "Threaded binary trees replace null left/right links with threads to inorder predecessors or successors, allowing stack-free traversal."
+        },
+        {
+          id: "mcq-m4-2",
+          module: 4,
+          level: "l3",
+          levelLabel: levelLabels["l3"],
+          points: 1,
+          question: "In a 1-based array representation of a binary tree, if a node is at index `4`, where are its left and right children located?",
+          options: [
+            { label: "A", text: "Left child at index `8` and right child at index `9`" },
+            { label: "B", text: "Left child at index `5` and right child at index `6`" },
+            { label: "C", text: "Left child at index `2` and right child at index `3`" },
+            { label: "D", text: "Left child at index `7` and right child at index `8`" }
+          ],
+          correctIndex: 0,
+          explanation: "For 1-based indexing, node `i` has its left child at `2*i = 8` and its right child at `2*i + 1 = 9`."
+        },
+        {
+          id: "mcq-m4-3",
+          module: 4,
+          level: "l4",
+          levelLabel: levelLabels["l4"],
+          points: 1,
+          question: "Why does Inorder traversal combined with Preorder (or Postorder) uniquely determine a binary tree with distinct keys, whereas Preorder and Postorder alone can be ambiguous?",
+          options: [
+            { label: "A", text: "Preorder/Postorder identifies subtree roots while Inorder partitions keys into left vs. right subtrees; without Inorder, a single child cannot be uniquely placed on the left or right" },
+            { label: "B", text: "Inorder traversal always visits root nodes first, making recursion unnecessary" },
+            { label: "C", text: "Preorder and Postorder produce identical sequences for all binary trees" },
+            { label: "D", text: "A skewed BST always has height `O(log n)`" }
+          ],
+          correctIndex: 0,
+          explanation: "Finding the root from preorder or postorder inside the inorder sequence separates left and right subtrees; preorder + postorder alone cannot resolve left-vs-right child placement for single-child nodes."
+        },
+
+        // --- Module 5 ---
+        {
+          id: "mcq-m5-1",
+          module: 5,
+          level: "l1-2",
+          levelLabel: levelLabels["l1-2"],
+          points: 1,
+          question: "In static hashing with linear probing, what is primary clustering?",
+          options: [
+            { label: "A", text: "Contiguous runs of occupied slots grow as colliding keys probe linearly, increasing expected probe counts" },
+            { label: "B", text: "Splitting hash buckets into binary search trees whenever load factor exceeds `0.5`" },
+            { label: "C", text: "Storing keys in a circular doubly linked list instead of an array" },
+            { label: "D", text: "Using two independent hash tables for odd and even keys" }
+          ],
+          correctIndex: 0,
+          explanation: "Linear probing steps sequentially through adjacent slots, merging occupied blocks into longer clusters that attract more collisions."
+        },
+        {
+          id: "mcq-m5-2",
+          module: 5,
+          level: "l3",
+          levelLabel: levelLabels["l3"],
+          points: 1,
+          question: "What is the time complexity of Breadth-First Search (BFS) on a graph with `V` vertices and `E` edges using an adjacency list?",
+          options: [
+            { label: "A", text: "`O(V + E)`" },
+            { label: "B", text: "`O(V^2)`" },
+            { label: "C", text: "`O(E log V)`" },
+            { label: "D", text: "`O(V * E)`" }
+          ],
+          correctIndex: 0,
+          explanation: "Each vertex is enqueued and dequeued once (`O(V)`) and incident edges across adjacency lists are inspected in `O(E)` total time."
+        },
+        {
+          id: "mcq-m5-3",
+          module: 5,
+          level: "l4",
+          levelLabel: levelLabels["l4"],
+          points: 1,
+          question: "How does dynamic hashing (such as extendible or linear hashing) improve upon static hashing when data volume grows unpredictably?",
+          options: [
+            { label: "A", text: "It expands or splits buckets incrementally as records grow without rehashing the entire dataset into a brand-new static table at once" },
+            { label: "B", text: "It eliminates hash collisions completely for arbitrary keys" },
+            { label: "C", text: "It guarantees `O(1)` worst-case time even when all keys share the exact same hash value" },
+            { label: "D", text: "It replaces hash functions with binary search on disk blocks" }
+          ],
+          correctIndex: 0,
+          explanation: "Dynamic hashing grows addressability/buckets gradually (splitting affected buckets rather than stalling with a full static-table rebuild)."
+        }
+      ];
+
+      /**
+       * Descriptive Question Bank covering Modules 1..5 across Remember & Understand (l1-2), Apply (l3), and Analyze (l4)
+       */
+      const descriptiveBank = [
+        // Module 1
+        {
+          id: "desc-m1-l1-2",
+          module: 1,
+          level: "l1-2",
+          levelLabel: levelLabels["l1-2"],
+          marks: 6,
+          question: "Explain dynamic memory allocation functions (`malloc`, `calloc`, `realloc`, `free`) in C and contrast `struct` with `union`.",
+          modelAnswer: "`malloc(size)` allocates uninitialized heap memory; `calloc(n, size)` allocates zero-initialized memory for `n` items; `realloc(ptr, newSize)` resizes an existing block; `free(ptr)` deallocates heap memory. A `struct` allocates separate memory for each member, whereas a `union` shares one block sized for its largest member.",
+          keyPoints: [
+            "Distinct roles and zero-initialization difference between `malloc` and `calloc`.",
+            "Safe resizing (`realloc`), freeing (`free`), and `struct` vs. `union` memory layout."
+          ]
+        },
+        {
+          id: "desc-m1-l3",
+          module: 1,
+          level: "l3",
+          levelLabel: levelLabels["l3"],
+          marks: 6,
+          question: "A 4x4 sparse matrix has non-zero values: `15` at `(0, 2)`, `22` at `(1, 0)`, `-9` at `(2, 3)`, and `11` at `(3, 1)`. Write its 3-tuple representation (with header) and its transposed 3-tuple table.",
+          modelAnswer: "Original 3-tuple: Header `(4, 4, 4)`, followed by `(0, 2, 15)`, `(1, 0, 22)`, `(2, 3, -9)`, `(3, 1, 11)`. Transposed 3-tuple (sorted by new row = old col): Header `(4, 4, 4)`, followed by `(0, 1, 22)`, `(1, 3, 11)`, `(2, 0, 15)`, `(3, 2, -9)`.",
+          keyPoints: [
+            "Header triple `(4, 4, 4)` and all four `(row, col, val)` entries.",
+            "Swapped coordinates and ascending order of transposed row indices."
+          ]
+        },
+        {
+          id: "desc-m1-l4",
+          module: 1,
+          level: "l4",
+          levelLabel: levelLabels["l4"],
+          marks: 8,
+          question: "Analyze the space and time trade-offs between a dense 2D array, a 3-tuple sparse matrix, and fast transpose vs. standard transpose.",
+          modelAnswer: "A dense `m x n` matrix uses `m * n` cells regardless of zeros, whereas a 3-tuple list stores `1 + t` triples (`3*(t+1)` ints), saving space when `3*(t+1) < m * n`. Standard column-wise transpose takes `O(n * t)` time, while fast transpose uses column counts and starting offsets to place elements in `O(n + t)` time.",
+          keyPoints: [
+            "Memory comparison and sparsity threshold `3*(t+1) < m * n`.",
+            "Time complexity contrast: `O(n * t)` standard transpose vs. `O(n + t)` fast transpose."
+          ]
+        },
+
+        // Module 2
+        {
+          id: "desc-m2-l1-2",
+          module: 2,
+          level: "l1-2",
+          levelLabel: levelLabels["l1-2"],
+          marks: 6,
+          question: "Define the Stack ADT, state stack overflow and underflow conditions, and explain how prefix and postfix notations differ from infix notation.",
+          modelAnswer: "A stack is a LIFO structure supporting `push` and `pop` at `top`. Overflow occurs on `push` when `top == max - 1`; underflow occurs on `pop` when `top == -1`. Infix places operators between operands (`A + B`), prefix places operators before (`+ A B`), and postfix places operators after (`A B +`), eliminating parentheses.",
+          keyPoints: [
+            "LIFO rule and exact overflow/underflow boundary conditions.",
+            "Infix, prefix, and postfix operator placement."
+          ]
+        },
+        {
+          id: "desc-m2-l3",
+          module: 2,
+          level: "l3",
+          levelLabel: levelLabels["l3"],
+          marks: 6,
+          question: "Convert `(A + B) * (C - D / E)` to postfix notation and evaluate the postfix expression `8 2 / 3 * 5 +` step by step.",
+          modelAnswer: "Postfix conversion: `(A + B)` -> `A B +`; `D / E` -> `D E /`; `C - D / E` -> `C D E / -`; final postfix: `A B + C D E / - *`. Evaluation of `8 2 / 3 * 5 +`: `8 / 2 = 4`, `4 * 3 = 12`, `12 + 5 = 17`.",
+          keyPoints: [
+            "Operator precedence (`/` and `*` before `+` and `-`) and parentheses.",
+            "Step-by-step evaluation producing `17`."
+          ]
+        },
+        {
+          id: "desc-m2-l4",
+          module: 2,
+          level: "l4",
+          levelLabel: levelLabels["l4"],
+          marks: 8,
+          question: "Analyze why postfix expressions do not need parentheses during stack evaluation and explain why linear queues suffer from false overflow.",
+          modelAnswer: "In postfix notation, each operator acts on the immediately preceding operands in a single left-to-right scan using stack precedence/grouping, so parentheses are unneeded. In a linear array queue, `rear` advances monotonically up to `capacity - 1` and cannot wrap around, causing false overflow even when `front > 0` leaves free slots at the start.",
+          keyPoints: [
+            "Unambiguous evaluation order in postfix without parentheses.",
+            "Monotonic `rear` limit vs. freed front slots in a linear queue."
+          ]
+        },
+
+        // Module 3
+        {
+          id: "desc-m3-l1-2",
+          module: 3,
+          level: "l1-2",
+          levelLabel: levelLabels["l1-2"],
+          marks: 6,
+          question: "Explain circular queue wrap-around using modulo arithmetic and contrast singly linked lists with doubly linked lists.",
+          modelAnswer: "A circular queue wraps indices using `(idx + 1) % capacity` so freed front slots are reused. A singly linked list links nodes forward (`next`), whereas a doubly linked list stores both `prev` and `next` pointers per node for bidirectional traversal.",
+          keyPoints: [
+            "Modulo indexing `(idx + 1) % capacity`.",
+            "Single forward link vs. dual (`prev`/`next`) links in doubly linked lists."
+          ]
+        },
+        {
+          id: "desc-m3-l3",
+          module: 3,
+          level: "l3",
+          levelLabel: levelLabels["l3"],
+          marks: 6,
+          question: "Trace a circular queue of capacity `4` (indices `0..3`, one empty slot reserved, `front = 0, rear = 0`) through `enqueue(5)`, `enqueue(10)`, `dequeue()`, `enqueue(15)`, and `enqueue(20)`.",
+          modelAnswer: "Init `(f=0, r=0)`. `enq(5)` -> `r=1 [5]`; `enq(10)` -> `r=2 [5, 10]`; `deq()` -> `f=1` (removes `5`), `[10]`; `enq(15)` -> `r=3 [10, 15]`; `enq(20)` -> `r=(3+1)%4=0 [10, 15, 20]` (full since `(0+1)%4 == 1 == f`).",
+          keyPoints: [
+            "Modulo-4 updates for `front` and `rear`.",
+            "Dequeued value `5` and final contents `[10, 15, 20]`."
+          ]
+        },
+        {
+          id: "desc-m3-l4",
+          module: 3,
+          level: "l4",
+          levelLabel: levelLabels["l4"],
+          marks: 8,
+          question: "Analyze front, middle, and rear insertion/deletion complexities in singly vs. doubly linked lists, and explain why deleting the tail node in a singly linked list is `O(n)` even with a `tail` pointer.",
+          modelAnswer: "Front insert/delete is `O(1)` in both. Deleting a node given its pointer is `O(1)` in a doubly linked list via `prev` and `next`, but in a singly linked list removing the last node requires finding its predecessor (`O(n)` scan from `head`) so `tail` can be updated properly.",
+          keyPoints: [
+            "Pointer updates and time complexities across positions.",
+            "Why predecessor lookup makes singly linked tail deletion `O(n)`."
+          ]
+        },
+
+        // Module 4
+        {
+          id: "desc-m4-l1-2",
+          module: 4,
+          level: "l1-2",
+          levelLabel: levelLabels["l1-2"],
+          marks: 6,
+          question: "Explain threaded binary trees, the role of thread tag bits, and the Binary Search Tree (BST) ordering property.",
+          modelAnswer: "A threaded binary tree replaces null child pointers (`n + 1` in an `n`-node binary tree) with threads pointing to inorder predecessors or successors. Tag bits distinguish real child pointers from threads so traversals run without a stack. A BST keeps keys `< root` in the left subtree and `> root` in the right subtree.",
+          keyPoints: [
+            "Inorder predecessor/successor threads and tag bits.",
+            "Left `< root < right` ordering invariant in a BST."
+          ]
+        },
+        {
+          id: "desc-m4-l3",
+          module: 4,
+          level: "l3",
+          levelLabel: levelLabels["l3"],
+          marks: 8,
+          question: "Construct a BST by inserting `45, 25, 65, 15, 35, 55, 75`, delete node `25` using its inorder successor (`35`), and state the resulting Inorder and Preorder traversals.",
+          modelAnswer: "Root `45` has left subtree `25` (children `15`, `35`) and right subtree `65` (children `55`, `75`). Deleting `25` replaces it with inorder successor `35` and removes leaf `35`. Resulting Inorder: `15, 35, 45, 55, 65, 75`; Preorder: `45, 35, 15, 65, 55, 75`.",
+          keyPoints: [
+            "BST construction and two-child deletion using inorder successor `35`.",
+            "Accurate Inorder and Preorder traversals after deletion."
+          ]
+        },
+        {
+          id: "desc-m4-l4",
+          module: 4,
+          level: "l4",
+          levelLabel: levelLabels["l4"],
+          marks: 8,
+          question: "Analyze why Inorder + Preorder (or Postorder) uniquely reconstructs a binary tree while Preorder + Postorder alone can be ambiguous, and analyze best vs. worst-case BST search time.",
+          modelAnswer: "Preorder or postorder identifies subtree roots, and locating that root in the inorder list splits elements into exact left and right subtrees. Preorder + postorder alone cannot uniquely assign a single child to left vs. right. A balanced BST has height `O(log n)` (`O(log n)` search), whereas sorted insertion creates a skewed tree of height `n` (`O(n)` search).",
+          keyPoints: [
+            "Unique tree reconstruction with Inorder vs. single-child ambiguity.",
+            "`O(log n)` balanced vs. `O(n)` skewed BST height and search analysis."
+          ]
+        },
+
+        // Module 5
+        {
+          id: "desc-m5-l1-2",
+          module: 5,
+          level: "l1-2",
+          levelLabel: levelLabels["l1-2"],
+          marks: 6,
+          question: "Contrast static hashing (linear probing vs. chaining) with dynamic hashing, and explain single-ended vs. double-ended priority queues (DEPQ).",
+          modelAnswer: "Static hashing uses a fixed table size: linear probing probes sequentially on collisions (causing primary clustering), whereas chaining stores linked lists per bucket. Dynamic hashing expands/splits buckets incrementally as keys grow. A single-ended priority queue extracts min or max, whereas a DEPQ supports both min and max operations.",
+          keyPoints: [
+            "Linear probing, chaining, and incremental dynamic hashing.",
+            "Single-ended vs. double-ended priority queue (DEPQ) capabilities."
+          ]
+        },
+        {
+          id: "desc-m5-l3",
+          module: 5,
+          level: "l3",
+          levelLabel: levelLabels["l3"],
+          marks: 6,
+          question: "Insert keys `12, 23, 34, 45, 1, 13` into a hash table of size `m = 11` using `h(k) = k mod 11` and linear probing. Show the slot assigned and number of probes for each key.",
+          modelAnswer: "`12 % 11 = 1` -> slot `1` (1 probe); `23 % 11 = 1` -> slot `2` (2 probes); `34 % 11 = 1` -> slot `3` (3 probes); `45 % 11 = 1` -> slot `4` (4 probes); `1 % 11 = 1` -> slot `5` (5 probes); `13 % 11 = 2` -> probes `2, 3, 4, 5, 6` -> slot `6` (5 probes).",
+          keyPoints: [
+            "Exact `k mod 11` hash values and sequential probing.",
+            "Final slot placements and probe count per key."
+          ]
+        },
+        {
+          id: "desc-m5-l4",
+          module: 5,
+          level: "l4",
+          levelLabel: levelLabels["l4"],
+          marks: 8,
+          question: "Analyze how Height-Biased Leftist Trees (HBLTs) guarantee `O(log n)` melding and compare HBLTs with Weight-Biased Leftist Trees (WBLTs) during `meld`.",
+          modelAnswer: "In an HBLT, `shortest(x)` is the shortest path to an external/null node, and `shortest(left) >= shortest(right)` bounds the rightmost path length by `floor(log2(n + 1))`, ensuring `O(log n)` melding. A WBLT instead compares subtree sizes (`weight(left) >= weight(right)`), enabling single-pass top-down `meld` without needing a bottom-up rank-update pass.",
+          keyPoints: [
+            "Rightmost path bound `floor(log2(n + 1))` and `O(log n)` meld in HBLTs.",
+            "Comparison of HBLT shortest-rank vs. WBLT weight-biased `meld`."
+          ]
+        }
+      ];
+
+      // Application State
+      const state = {
+        module: "all",
+        mode: "all",
+        level: "all",
+        mcqAnswers: {},
+        descDrafts: {},
+        descReviewed: {},
+        descModelOpen: {}
+      };
+
+      // DOM References
+      const sbScore = document.getElementById("sb-score");
+      const sbAnswered = document.getElementById("sb-answered");
+      const sbAccuracy = document.getElementById("sb-accuracy");
+      const sbReviewed = document.getElementById("sb-reviewed");
+      const sbPoints = document.getElementById("sb-points");
+      const sbProgressPct = document.getElementById("sb-progress-pct");
+      const sbProgressBar = document.getElementById("sb-progress-bar");
+      const activeFilterBadge = document.getElementById("active-filter-badge");
+
+      const emptyStatePanel = document.getElementById("empty-state-panel");
+      const mcqSection = document.getElementById("mcq-section");
+      const descriptiveSection = document.getElementById("descriptive-section");
+      const mcqList = document.getElementById("mcq-list");
+      const descriptiveList = document.getElementById("descriptive-list");
+      const mcqCountBadge = document.getElementById("mcq-count-badge");
+      const descCountBadge = document.getElementById("desc-count-badge");
+      const summaryModulesGrid = document.getElementById("summary-modules-grid");
+      const summarySubtitle = document.getElementById("summary-subtitle");
+
+      const checkSvg = `<svg class="w-5 h-5 text-emerald-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+      const crossSvg = `<svg class="w-5 h-5 text-rose-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
+
+      /**
+       * Builds the active MCQ list, including adaptive Module 5 Q10 for selected cognitive level
+       */
+      function getActiveMcqPool() {
+        const adaptedQ10 =
+          state.level === "l1-2" || state.level === "l3" || state.level === "l4"
+            ? m5Q10ByLevel[state.level]
+            : m5Q10ByLevel["l4"];
+        return [...baseMcqBank, adaptedQ10];
+      }
+
+      function getFilteredMcqs() {
+        return getActiveMcqPool().filter((q) => {
+          const modMatch = state.module === "all" || q.module === Number(state.module);
+          const lvlMatch = state.level === "all" || q.level === state.level;
+          return modMatch && lvlMatch;
+        });
+      }
+
+      function getFilteredDescriptive() {
+        return descriptiveBank.filter((dq) => {
+          const modMatch = state.module === "all" || dq.module === Number(state.module);
+          const lvlMatch = state.level === "all" || dq.level === state.level;
+          return modMatch && lvlMatch;
+        });
+      }
+
+      function getTextCounts(text) {
+        const str = text || "";
+        const words = str.trim() ? str.trim().split(/\s+/).length : 0;
+        const chars = str.length;
+        return { words, chars };
+      }
+
+      function getModulePillStyle(modNum) {
+        const styles = {
+          1: "bg-sky-50 text-sky-900 border-sky-200",
+          2: "bg-teal-50 text-teal-900 border-teal-200",
+          3: "bg-amber-50 text-amber-950 border-amber-200",
+          4: "bg-indigo-50 text-indigo-900 border-indigo-200",
+          5: "bg-purple-50 text-purple-950 border-purple-200"
+        };
+        return styles[modNum] || "bg-slate-100 text-slate-800 border-slate-200";
+      }
+
+      function getLevelPillStyle(lvl) {
+        if (lvl === "l4") return "bg-rose-50 text-rose-900 border-rose-200";
+        if (lvl === "l3") return "bg-emerald-50 text-emerald-900 border-emerald-200";
+        return "bg-slate-100 text-slate-800 border-slate-200";
+      }
+
+      function syncFilterButtons() {
+        document.querySelectorAll(".mod-pill").forEach((btn) => {
+          const isActive = btn.getAttribute("data-module") === state.module;
+          btn.className = `mod-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
+            isActive
+              ? "bg-indigo-600 text-white shadow-sm"
+              : "bg-slate-100 text-slate-800 hover:bg-slate-200"
+          }`;
+        });
+
+        document.querySelectorAll(".mode-pill").forEach((btn) => {
+          const isActive = btn.getAttribute("data-mode") === state.mode;
+          btn.className = `mode-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
+            isActive
+              ? "bg-emerald-600 text-white shadow-sm"
+              : "bg-slate-100 text-slate-800 hover:bg-slate-200"
+          }`;
+        });
+
+        document.querySelectorAll(".lvl-pill").forEach((btn) => {
+          const isActive = btn.getAttribute("data-level") === state.level;
+          btn.className = `lvl-pill px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
+            isActive
+              ? "bg-slate-900 text-white shadow-sm"
+              : "bg-slate-100 text-slate-800 hover:bg-slate-200"
+          }`;
+        });
+
+        const modText = state.module === "all" ? "All Modules" : `Module ${state.module}`;
+        const modeText =
+          state.mode === "all" ? "All Questions" : state.mode === "mcq" ? "MCQs Only" : "Descriptive Only";
+        const lvlText =
+          state.level === "all"
+            ? "All Levels"
+            : state.level === "l1-2"
+            ? "Level 1–2"
+            : state.level === "l3"
+            ? "Level 3"
+            : "Level 4";
+
+        activeFilterBadge.textContent = `${modText} • ${modeText} • ${lvlText}`;
+      }
+
+      function updateScoreboardAndSummary() {
+        const visibleMcqs = state.mode === "descriptive" ? [] : getFilteredMcqs();
+        const visibleDesc = state.mode === "mcq" ? [] : getFilteredDescriptive();
+
+        let mcqAnswered = 0;
+        let mcqCorrect = 0;
+        let mcqPoints = 0;
+
+        visibleMcqs.forEach((q) => {
+          if (Object.prototype.hasOwnProperty.call(state.mcqAnswers, q.id)) {
+            mcqAnswered++;
+            if (state.mcqAnswers[q.id] === q.correctIndex) {
+              mcqCorrect++;
+              mcqPoints += q.points;
+            }
+          }
+        });
+
+        let descReviewed = 0;
+        visibleDesc.forEach((dq) => {
+          if (state.descReviewed[dq.id]) {
+            descReviewed++;
+          }
+        });
+
+        const totalPoints = mcqPoints + descReviewed * 2;
+        const totalVisible = visibleMcqs.length + visibleDesc.length;
+        const totalDone = mcqAnswered + descReviewed;
+        const accuracy = mcqAnswered > 0 ? Math.round((mcqCorrect / mcqAnswered) * 100) : 0;
+        const completionPct = totalVisible > 0 ? Math.round((totalDone / totalVisible) * 100) : 0;
+
+        sbScore.textContent = `${mcqCorrect} / ${visibleMcqs.length}`;
+        sbAnswered.textContent = `${mcqAnswered} / ${visibleMcqs.length}`;
+        sbAccuracy.textContent = `${accuracy}%`;
+        sbReviewed.textContent = `${descReviewed} / ${visibleDesc.length}`;
+        sbPoints.textContent = `${totalPoints} pts`;
+        sbProgressPct.textContent = `${completionPct}%`;
+        sbProgressBar.style.width = `${completionPct}%`;
+
+        summarySubtitle.textContent = `Showing ${totalDone} of ${totalVisible} completed items in active view (${mcqCorrect} MCQ right, ${descReviewed} descriptive reviewed).`;
+
+        const poolForSummary = getActiveMcqPool();
+        summaryModulesGrid.innerHTML = [1, 2, 3, 4, 5]
+          .map((mNum) => {
+            const mMcqs = poolForSummary.filter((q) => q.module === mNum);
+            const mDescs = descriptiveBank.filter((d) => d.module === mNum);
+
+            const mMcqAnswered = mMcqs.filter((q) => Object.prototype.hasOwnProperty.call(state.mcqAnswers, q.id)).length;
+            const mMcqRight = mMcqs.filter((q) => state.mcqAnswers[q.id] === q.correctIndex).length;
+            const mDescDone = mDescs.filter((d) => Boolean(state.descReviewed[d.id])).length;
+
+            const mTotal = mMcqs.length + mDescs.length;
+            const mDone = mMcqAnswered + mDescDone;
+            const mPct = mTotal > 0 ? Math.round((mDone / mTotal) * 100) : 0;
+
+            return `
+              <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-1 mb-1">
+                    <span class="text-xs font-extrabold text-slate-900">Module ${mNum}</span>
+                    <span class="text-xs font-bold text-indigo-700">${mPct}%</span>
+                  </div>
+                  <p class="text-[11px] text-slate-600 line-clamp-2 mb-2.5">${moduleMeta[mNum].name}</p>
+                  <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mb-3">
+                    <div class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: ${mPct}%;"></div>
+                  </div>
+                </div>
+                <div class="space-y-1 text-xs text-slate-700">
+                  <div>MCQs Right: <strong class="text-slate-900">${mMcqRight}/${mMcqs.length}</strong> <span class="text-[11px] text-slate-500">(${mMcqAnswered} tried)</span></div>
+                  <div>Desc. Reviewed: <strong class="text-slate-900">${mDescDone}/${mDescs.length}</strong></div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function renderMcqs() {
+        const showMcq = state.mode !== "descriptive";
+        mcqSection.classList.toggle("hidden", !showMcq);
+        if (!showMcq) return 0;
+
+        const filtered = getFilteredMcqs();
+        mcqCountBadge.textContent = `${filtered.length} ${filtered.length === 1 ? "MCQ" : "MCQs"}`;
+        mcqList.innerHTML = "";
+
+        filtered.forEach((item, index) => {
+          const answered = Object.prototype.hasOwnProperty.call(state.mcqAnswers, item.id);
+          const chosenIdx = answered ? state.mcqAnswers[item.id] : null;
+          const isRight = answered && chosenIdx === item.correctIndex;
+
+          const card = document.createElement("article");
+          card.className = "bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6";
+
+          const statusTag = answered
+            ? isRight
+              ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900">Correct (+${item.points} pt)</span>`
+              : `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-900">Incorrect</span>`
+            : `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">${item.points} pt</span>`;
+
+          const topRow = document.createElement("div");
+          topRow.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold border ${getModulePillStyle(item.module)}">
+                  ${moduleMeta[item.module].short}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold border ${getLevelPillStyle(item.level)}">
+                  ${item.levelLabel}
+                </span>
+                <span class="text-xs font-bold text-slate-400">Q${index + 1}</span>
+              </div>
+              ${statusTag}
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-4">
+              ${item.question}
+            </h3>
+          `;
+          card.appendChild(topRow);
+
+          const optsWrap = document.createElement("div");
+          optsWrap.className = "grid grid-cols-1 md:grid-cols-2 gap-2.5";
+
+          item.options.forEach((opt, optIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.disabled = answered;
+
+            let btnClasses =
+              "w-full text-left p-3.5 rounded-xl border-2 transition flex items-start gap-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 ";
+            let letterClasses =
+              "w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold flex-shrink-0 mt-0.5 ";
+            let iconHtml = "";
+
+            if (!answered) {
+              btnClasses +=
+                "border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 cursor-pointer active:scale-[0.99]";
+              letterClasses += "bg-white border border-slate-300 text-slate-800";
+            } else {
+              btnClasses += "cursor-default ";
+              if (optIdx === item.correctIndex) {
+                btnClasses += "border-emerald-500 bg-emerald-50 text-emerald-950";
+                letterClasses += "bg-emerald-600 text-white";
+                iconHtml = `<span class="ml-auto mt-0.5">${checkSvg}</span>`;
+              } else if (optIdx === chosenIdx) {
+                btnClasses += "border-rose-500 bg-rose-50 text-rose-950";
+                letterClasses += "bg-rose-600 text-white";
+                iconHtml = `<span class="ml-auto mt-0.5">${crossSvg}</span>`;
+              } else {
+                btnClasses += "border-slate-200 bg-white opacity-60";
+                letterClasses += "bg-slate-100 text-slate-500";
+              }
+            }
+
+            btn.className = btnClasses;
+            btn.innerHTML = `
+              <span class="${letterClasses}">${opt.label}</span>
+              <span class="text-sm font-medium leading-snug break-words">${opt.text}</span>
+              ${iconHtml}
+            `;
+
+            if (!answered) {
+              btn.addEventListener("click", () => {
+                state.mcqAnswers[item.id] = optIdx;
+                renderApp();
+              });
+            }
+
+            optsWrap.appendChild(btn);
+          });
+
+          card.appendChild(optsWrap);
+
+          if (answered) {
+            const rightOpt = item.options[item.correctIndex];
+            const feedbackBox = document.createElement("div");
+            feedbackBox.className = `mt-4 rounded-xl p-4 border text-sm leading-relaxed ${
+              isRight
+                ? "bg-emerald-50 border-emerald-200 text-emerald-950"
+                : "bg-rose-50 border-rose-200 text-rose-950"
+            }`;
+            feedbackBox.innerHTML = `
+              <div class="flex items-start gap-2.5">
+                <div class="mt-0.5">${isRight ? checkSvg : crossSvg}</div>
+                <div>
+                  <p class="font-bold">
+                    ${isRight ? "Correct Answer!" : `Correct Answer: ${rightOpt.label}) ${rightOpt.text}`}
+                  </p>
+                  <p class="text-slate-800 mt-1">
+                    <strong class="text-slate-950">Explanation:</strong> ${item.explanation}
+                  </p>
+                </div>
+              </div>
+            `;
+            card.appendChild(feedbackBox);
+          }
+
+          mcqList.appendChild(card);
+        });
+
+        return filtered.length;
+      }
+
+      function renderDescriptive() {
+        const showDesc = state.mode !== "mcq";
+        descriptiveSection.classList.toggle("hidden", !showDesc);
+        if (!showDesc) return 0;
+
+        const filtered = getFilteredDescriptive();
+        descCountBadge.textContent = `${filtered.length} ${filtered.length === 1 ? "Descriptive Q" : "Descriptive Qs"}`;
+        descriptiveList.innerHTML = "";
+
+        filtered.forEach((dq, index) => {
+          const draft = state.descDrafts[dq.id] || "";
+          const reviewed = Boolean(state.descReviewed[dq.id]);
+          const modelOpen = Boolean(state.descModelOpen[dq.id]);
+          const counts = getTextCounts(draft);
+
+          const card = document.createElement("article");
+          card.className = "bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6";
+
+          const reviewedTag = reviewed
+            ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900">Reviewed (+2 pts)</span>`
+            : `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Not Reviewed</span>`;
+
+          const keyPointsHtml = dq.keyPoints
+            .map((kp) => `<li class="text-xs sm:text-sm text-slate-800">${kp}</li>`)
+            .join("");
+
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold border ${getModulePillStyle(dq.module)}">
+                  ${moduleMeta[dq.module].short}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold border ${getLevelPillStyle(dq.level)}">
+                  ${dq.levelLabel}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-900 text-white">
+                  ${dq.marks} Marks
+                </span>
+                <span class="text-xs font-bold text-slate-400">D${index + 1}</span>
+              </div>
+              ${reviewedTag}
+            </div>
+
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-4">
+              ${dq.question}
+            </h3>
+
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label for="desc-ta-${dq.id}" class="text-xs font-bold uppercase tracking-wider text-slate-600">
+                Your Answer Draft
+              </label>
+              <span id="desc-cnt-${dq.id}" class="text-xs font-medium text-slate-600">
+                ${counts.words} ${counts.words === 1 ? "word" : "words"} &bull; ${counts.chars} ${counts.chars === 1 ? "char" : "chars"}
+              </span>
+            </div>
+
+            <textarea
+              id="desc-ta-${dq.id}"
+              rows="4"
+              placeholder="Write your step-by-step answer, trace, or key points here..."
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 p-3.5 text-sm text-slate-900 transition"
+            >${draft}</textarea>
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-2.5">
+              <button
+                type="button"
+                data-model-btn="${dq.id}"
+                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100 transition cursor-pointer"
+              >
+                ${modelOpen ? "Hide Model Answer & Key Points" : "Show Model Answer & Key Points"}
+              </button>
+
+              <button
+                type="button"
+                data-review-btn="${dq.id}"
+                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer ${
+                  reviewed
+                    ? "bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700"
+                    : "bg-white text-slate-800 border-slate-300 hover:bg-slate-50"
+                }"
+              >
+                ${reviewed ? "Reviewed" : "Mark as Reviewed"}
+              </button>
+            </div>
+
+            <div class="${modelOpen ? "mt-4 block" : "hidden mt-4"} rounded-xl border border-indigo-200 bg-indigo-50/70 p-4">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-950 mb-1.5">
+                Model Answer (${dq.marks} Marks)
+              </div>
+              <p class="text-sm text-slate-900 leading-relaxed mb-3">${dq.modelAnswer}</p>
+              <div class="pt-2.5 border-t border-indigo-200">
+                <div class="text-xs font-bold uppercase tracking-wider text-indigo-900 mb-1">
+                  Key Evaluation Points
+                </div>
+                <ul class="list-disc pl-5 space-y-1">
+                  ${keyPointsHtml}
+                </ul>
+              </div>
+            </div>
+          `;
+
+          const taEl = card.querySelector(`#desc-ta-${dq.id}`);
+          const cntEl = card.querySelector(`#desc-cnt-${dq.id}`);
+          taEl.addEventListener("input", (e) => {
+            state.descDrafts[dq.id] = e.target.value;
+            const c = getTextCounts(e.target.value);
+            cntEl.innerHTML = `${c.words} ${c.words === 1 ? "word" : "words"} &bull; ${c.chars} ${c.chars === 1 ? "char" : "chars"}`;
+          });
+
+          const modelBtn = card.querySelector(`[data-model-btn="${dq.id}"]`);
+          modelBtn.addEventListener("click", () => {
+            state.descModelOpen[dq.id] = !state.descModelOpen[dq.id];
+            renderApp();
+          });
+
+          const reviewBtn = card.querySelector(`[data-review-btn="${dq.id}"]`);
+          reviewBtn.addEventListener("click", () => {
+            state.descReviewed[dq.id] = !state.descReviewed[dq.id];
+            renderApp();
+          });
+
+          descriptiveList.appendChild(card);
+        });
+
+        return filtered.length;
+      }
+
+      function renderApp() {
+        try {
+          syncFilterButtons();
+          const mcqShown = renderMcqs();
+          const descShown = renderDescriptive();
+          const totalShown = mcqShown + descShown;
+          emptyStatePanel.classList.toggle("hidden", totalShown > 0);
+          updateScoreboardAndSummary();
+        } catch (err) {
+          console.error("Failed to render VTU 1BCS305 lab:", err);
+        }
+      }
+
+      function resetFiltersOnly() {
+        state.module = "all";
+        state.mode = "all";
+        state.level = "all";
+        renderApp();
+      }
+
+      function resetAllProgress() {
+        state.mcqAnswers = {};
+        state.descDrafts = {};
+        state.descReviewed = {};
+        state.descModelOpen = {};
+        renderApp();
+      }
+
+      document.querySelectorAll(".mod-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.module = btn.getAttribute("data-module") || "all";
+          renderApp();
+        });
+      });
+
+      document.querySelectorAll(".mode-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.mode = btn.getAttribute("data-mode") || "all";
+          renderApp();
+        });
+      });
+
+      document.querySelectorAll(".lvl-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.level = btn.getAttribute("data-level") || "all";
+          renderApp();
+        });
+      });
+
+      document.getElementById("reset-progress-btn").addEventListener("click", resetAllProgress);
+      document.getElementById("summary-reset-btn").addEventListener("click", resetAllProgress);
+      document.getElementById("empty-reset-filters-btn").addEventListener("click", resetFiltersOnly);
+
+      // Render immediately on load
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", renderApp);
+      } else {
+        renderApp();
+      }
+    })();
+  </script>
+</body>
+</html>
